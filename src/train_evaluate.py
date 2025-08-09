@@ -1,6 +1,6 @@
 """
-Training and evaluation script for the metadata extraction system.
-Implements per-field recall metrics as specified in the assignment.
+Script for training and testing the information extraction system.
+Tests how well the system finds the required information.
 """
 
 import os
@@ -13,38 +13,39 @@ import json
 from data_preprocessing import DocumentPreprocessor
 from metadata_extractor import MetadataExtractor
 
-# Configure logging
+# Set up logging to show what's happening
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class MetadataEvaluator:
     """
-    Evaluates the metadata extraction system using per-field recall metrics.
+    Tests how well the system extracts information from documents.
     """
     
     def __init__(self):
+        # List of all the information fields we're looking for
         self.field_names = [
             'agreement_value', 'start_date', 'end_date', 
             'renewal_notice', 'party_one', 'party_two'
         ]
     
     def normalize_value(self, value: str, field_type: str) -> str:
-        """Normalize values for comparison."""
+        """Clean up values so we can compare them properly."""
         if pd.isna(value) or value == '':
             return ''
         
         value = str(value).strip()
         
         if field_type == 'agreement_value':
-            # Remove commas and normalize numeric values
+            # Remove commas and clean up money amounts
             value = value.replace(',', '').replace('.0', '')
-            # Extract just the number
+            # Get just the number part
             import re
             numbers = re.findall(r'\d+', value)
             return numbers[0] if numbers else ''
         
         elif field_type in ['start_date', 'end_date']:
-            # Normalize date format
+            # Make all dates look the same
             value = value.replace('/', '.').replace('-', '.')
             # Handle different date formats
             import re
@@ -57,21 +58,21 @@ class MetadataEvaluator:
             return value
         
         elif field_type == 'renewal_notice':
-            # Extract just the number
+            # Get just the number of days
             import re
             numbers = re.findall(r'\d+', value)
             return numbers[0] if numbers else ''
         
         elif field_type in ['party_one', 'party_two']:
-            # Normalize names - remove extra spaces
+            # Clean up names - remove extra spaces
             import re
             value = re.sub(r'\s+', ' ', value).strip()
-            return value.lower()  # Case insensitive comparison
+            return value.lower()  # Don't care about upper/lower case
         
         return value
     
     def calculate_field_recall(self, true_values: List[str], predicted_values: List[str], field_type: str) -> float:
-        """Calculate recall for a specific field."""
+        """Calculate how well we found the correct information for one field."""
         if len(true_values) != len(predicted_values):
             raise ValueError("True and predicted values must have same length")
         
@@ -79,7 +80,7 @@ class MetadataEvaluator:
         total_true = 0
         
         for true_val, pred_val in zip(true_values, predicted_values):
-            # Normalize values
+            # Clean up both values for comparison
             true_normalized = self.normalize_value(true_val, field_type)
             pred_normalized = self.normalize_value(pred_val, field_type)
             
@@ -89,7 +90,7 @@ class MetadataEvaluator:
             
             total_true += 1
             
-            # Check if prediction matches
+            # Check if we got it right
             if true_normalized == pred_normalized:
                 true_positive += 1
             else:
@@ -97,9 +98,6 @@ class MetadataEvaluator:
         
         if total_true == 0:
             return 0.0
-        
-        recall = true_positive / total_true
-        return recall
     
     def evaluate_predictions(self, true_data: List[Dict], predictions: List[Dict]) -> Dict[str, float]:
         """Evaluate predictions against ground truth."""

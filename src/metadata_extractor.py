@@ -1,6 +1,6 @@
 """
-ML-based metadata extraction system for rental agreements.
-Uses transformer models and NLP techniques for field extraction.
+System for extracting information from rental agreements.
+Uses machine learning and natural language processing to find specific details.
 """
 
 import re
@@ -21,14 +21,15 @@ logger = logging.getLogger(__name__)
 
 class MetadataExtractor:
     """
-    AI/ML system for extracting metadata from rental agreement documents.
-    Uses transformer models and NLP techniques.
+    System for extracting information from rental agreement documents.
+    Uses machine learning and natural language processing techniques.
     """
     
     def __init__(self):
+        # Load a model that can understand sentence meanings
         self.sentence_model = SentenceTransformer('all-MiniLM-L6-v2')
         
-        # Initialize NER pipeline
+        # Set up a model to find names in text
         try:
             self.ner_pipeline = pipeline(
                 "ner", 
@@ -36,17 +37,17 @@ class MetadataExtractor:
                 aggregation_strategy="simple"
             )
         except Exception as e:
-            logger.warning(f"Could not load NER model: {e}")
+            logger.warning(f"Could not load name recognition model: {e}")
             self.ner_pipeline = None
         
-        # Load spaCy model for additional NLP
+        # Load a language processing model
         try:
             self.nlp = spacy.load("en_core_web_sm")
         except Exception as e:
-            logger.warning(f"Could not load spaCy model: {e}")
+            logger.warning(f"Could not load language model: {e}")
             self.nlp = None
         
-        # Define field patterns and keywords
+        # Define what words to look for when finding each type of information
         self.field_keywords = {
             'agreement_value': [
                 'rent', 'rental', 'amount', 'sum', 'rupees', 'rs', 'inr', 'payment',
@@ -73,7 +74,8 @@ class MetadataExtractor:
         }
     
     def extract_monetary_values(self, text: str) -> List[str]:
-        """Extract monetary values from text."""
+        """Find money amounts in the text."""
+        # Different ways money amounts might be written
         patterns = [
             r'Rs\.?\s*(\d+(?:,\d+)*(?:\.\d+)?)',
             r'INR\.?\s*(\d+(?:,\d+)*(?:\.\d+)?)',
@@ -93,8 +95,8 @@ class MetadataExtractor:
         return values
     
     def extract_dates(self, text: str) -> List[str]:
-        """Extract dates from text using multiple patterns."""
-        # Common date patterns
+        """Find dates in the text using different date formats."""
+        # Common ways dates might be written
         date_patterns = [
             r'\b(\d{1,2}[./]\d{1,2}[./]\d{2,4})\b',
             r'\b(\d{1,2}[-]\d{1,2}[-]\d{2,4})\b',

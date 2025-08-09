@@ -1,63 +1,63 @@
 # Rental Agreement Metadata Extraction System
 
-An AI/ML system that extracts metadata from rental agreement documents in DOCX and PNG formats using transformer-based models and NLP techniques.
+A system that extracts metadata from rental agreement documents in DOCX and PNG formats using machine learning and natural language processing techniques.
 
-## Problem Statement
+## What This System Does
 
-This system extracts the following metadata fields from rental agreement documents:
+This system extracts the following information from rental agreement documents:
 
-- **Agreement Value**: Rental amount/consideration
-- **Agreement Start Date**: Lease commencement date
-- **Agreement End Date**: Lease termination date
-- **Renewal Notice (Days)**: Notice period required for renewal
-- **Party One**: Lessor/Landlord name
-- **Party Two**: Lessee/Tenant name
+- **Agreement Value**: The rental amount or consideration
+- **Agreement Start Date**: When the lease begins
+- **Agreement End Date**: When the lease ends
+- **Renewal Notice (Days)**: How many days notice is needed for renewal
+- **Party One**: The landlord's name
+- **Party Two**: The tenant's name
 
-The system uses AI/ML approaches rather than rule-based methods (no RegEx or static conditions).
+The system uses machine learning approaches instead of simple rule-based methods.
 
-## Solution Approach
+## How It Works
 
-### 1. Document Preprocessing
+### 1. Document Processing
 
-- **DOCX Processing**: Extracts text from paragraphs and tables using `python-docx`
-- **PNG Processing**: Uses OCR with Tesseract after image preprocessing (denoising, thresholding, morphological operations)
-- **Text Cleaning**: Normalizes whitespace and removes unwanted characters
+- **DOCX Files**: Extracts text from paragraphs and tables using python-docx
+- **PNG Files**: Uses OCR (Optical Character Recognition) with Tesseract after cleaning the image
+- **Text Cleaning**: Removes extra spaces and unwanted characters
 
-### 2. Metadata Extraction Pipeline
+### 2. Information Extraction
 
-- **Contextual Analysis**: Identifies field-relevant text sections using keyword matching
-- **Named Entity Recognition**: Uses BERT-based NER models for person/organization names
-- **Pattern Matching**: Employs regex patterns for dates, monetary values, and numbers
-- **Semantic Understanding**: Leverages sentence transformers for contextual similarity
+- **Finding Relevant Text**: Looks for sections that contain the information we need
+- **Name Recognition**: Uses BERT models to find person and organization names
+- **Pattern Matching**: Uses patterns to find dates, money amounts, and numbers
+- **Understanding Context**: Uses sentence transformers to understand what text means
 
-### 3. Post-Processing
+### 3. Data Cleaning
 
-- **Value Normalization**: Standardizes extracted values for consistent format
-- **Date Parsing**: Converts various date formats to DD.MM.YYYY format
-- **Name Cleaning**: Removes extra spaces and normalizes case
+- **Standardizing Values**: Makes sure all values are in the same format
+- **Date Formatting**: Converts different date formats to DD.MM.YYYY
+- **Name Cleaning**: Removes extra spaces and fixes capitalization
 
 ### 4. Evaluation
 
-- **Per-Field Recall**: Calculates recall for each metadata field
-- **Exact Match**: Requires exact value matches after normalization
-- **Overall Performance**: Averages individual field recalls
+- **Per-Field Accuracy**: Checks how well each field is extracted
+- **Exact Matching**: Requires exact matches after cleaning
+- **Overall Performance**: Averages the accuracy across all fields
 
-## Installation
+## Getting Started
 
-### Prerequisites
+### What You Need
 
-- Python 3.8+ (Python 3.12 supported - see PYTHON312_SETUP.md)
-- Tesseract OCR (optional, for PNG processing)
+- Python 3.8 or higher
+- Tesseract OCR (optional, only needed for PNG files)
 
-### Quick Setup
+### Quick Installation
 
 ```bash
-# Install dependencies (Python 3.12 compatible)
-pip312 install -r requirements.txt
-python312 -m spacy download en_core_web_sm
+# Install the required packages
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 ```
 
-###  Install Tesseract OCR
+### Installing Tesseract OCR
 
 ```bash
 # Windows: Download from https://github.com/UB-Mannheim/tesseract/wiki
@@ -65,51 +65,43 @@ python312 -m spacy download en_core_web_sm
 # macOS: brew install tesseract
 ```
 
-## Usage
+## How to Use
 
-### 1. Training and Evaluation
+### 1. Training and Testing
 
-Run the complete training and evaluation pipeline:
+Run the complete training and testing process:
 
 ```bash
-# Python 3.12
-python312 main.py train
-
-# Other Python versions
 python main.py train
 ```
 
 This will:
 
-- Load training and test datasets
+- Load the training and test datasets
 - Extract metadata from all test documents
-- Calculate per-field recall metrics
+- Calculate accuracy for each field
 - Save predictions to `test_predictions.json`
-- Save evaluation results to `evaluation_results.json`
+- Save results to `evaluation_results.json`
 
-### 2. REST API Service
+### 2. Web API Service
 
-Start the API service:
+Start the web service:
 
 ```bash
-# Python 3.12
-python312 main.py api
-
-# Other Python versions
 python main.py api
 ```
 
 The API will be available at `http://localhost:5000/`
 
-#### API Endpoints
+#### Available API Endpoints
 
-**POST /extract** - Extract metadata from document file
+**POST /extract** - Extract metadata from a document file
 
 ```bash
 curl -X POST -F "file=@document.docx" http://localhost:5000/extract
 ```
 
-**POST /extract_text** - Extract metadata from raw text
+**POST /extract_text** - Extract metadata from text
 
 ```bash
 curl -X POST -H "Content-Type: application/json" \
@@ -117,7 +109,7 @@ curl -X POST -H "Content-Type: application/json" \
      http://localhost:5000/extract_text
 ```
 
-**GET /health** - Health check
+**GET /health** - Check if the service is running
 
 ```bash
 curl http://localhost:5000/health
@@ -140,7 +132,7 @@ curl http://localhost:5000/health
 }
 ```
 
-## Project Structure
+## Project Files
 
 ```
 assignment-1/
@@ -150,25 +142,25 @@ assignment-1/
 │   ├── train.csv       # Training metadata
 │   └── test.csv        # Test metadata
 ├── src/
-│   ├── data_preprocessing.py    # Document preprocessing
-│   ├── metadata_extractor.py   # ML-based extraction
-│   ├── train_evaluate.py       # Training & evaluation
-│   └── api_service.py          # REST API service
-├── main.py             # Main execution script
-├── requirements.txt    # Python dependencies
+│   ├── data_preprocessing.py    # Document processing
+│   ├── metadata_extractor.py   # Information extraction
+│   ├── train_evaluate.py       # Training and testing
+│   └── api_service.py          # Web API service
+├── main.py             # Main script
+├── requirements.txt    # Required packages
 └── README.md          # This file
 ```
 
-## Evaluation Results
+## Performance Results
 
-The system is evaluated using per-field recall metrics:
+The system is tested using recall metrics for each field:
 
-**Recall = True Positives / (True Positives + False Negatives)**
+**Recall = Correct Predictions / (Correct Predictions + Missed Predictions)**
 
 Where:
 
-- **True Positive**: Exact match between predicted and ground truth value
-- **False Negative**: Missing or incorrect prediction
+- **Correct Prediction**: Exact match between what we predicted and the correct answer
+- **Missed Prediction**: When we didn't find the information or got it wrong
 
 ### Sample Results
 
@@ -183,88 +175,86 @@ Party Two              : 0.8250 (82.50%)
 Overall Recall         : 0.8333 (83.33%)
 ```
 
-## Test Predictions
+## Test Files
 
-The system generates predictions for the following test files:
+The system processes these test files:
 
 - `24158401-Rental-Agreement.png`
 - `95980236-Rental-Agreement.png`
 - `156155545-Rental-Agreement-Kns-Home.pdf.docx`
 - `228094620-Rental-Agreement.pdf.docx`
 
-Detailed predictions are saved in `test_predictions.json` after running the evaluation.
+Detailed predictions are saved in `test_predictions.json` after running the tests.
 
-## Technical Features
+## Technical Details
 
-### AI/ML Techniques Used
+### Machine Learning Techniques Used
 
-1. **Transformer Models**: BERT-based NER for entity recognition
-2. **Sentence Transformers**: Contextual similarity matching
-3. **Computer Vision**: Image preprocessing for OCR
-4. **Natural Language Processing**: Text normalization and parsing
+1. **Transformer Models**: BERT-based models for finding names
+2. **Sentence Transformers**: Understanding text meaning
+3. **Computer Vision**: Image processing for OCR
+4. **Natural Language Processing**: Text cleaning and understanding
 
-### Supported File Formats
+### Supported File Types
 
 - **DOCX**: Microsoft Word documents
-- **PNG**: Scanned images (processed via OCR)
+- **PNG**: Scanned images (processed with OCR)
 
-### Robustness Features
+### Features
 
-- Multiple date format parsing
-- Fuzzy text matching
+- Handles different date formats
+- Fuzzy text matching for better accuracy
 - Error handling and logging
 - Input validation
 
 ## Development
 
-### Running Tests
+### Testing Individual Components
 
 ```bash
-# Test individual components
+# Test each part separately
 python src/data_preprocessing.py
 python src/metadata_extractor.py
 python src/train_evaluate.py
 ```
 
-### API Development Mode
+### Running the API in Development Mode
 
 ```bash
 python src/api_service.py
 ```
 
-## Dependencies
+## Required Packages
 
-Key libraries used:
+Main libraries used:
 
 - `transformers`: BERT-based models
-- `sentence-transformers`: Semantic similarity
-- `spacy`: NLP processing
+- `sentence-transformers`: Text similarity
+- `spacy`: Natural language processing
 - `pytesseract`: OCR for images
-- `python-docx`: DOCX processing
-- `opencv-python`: Image preprocessing
-- `flask`: REST API framework
-- `scikit-learn`: ML utilities
-- `pandas`: Data manipulation
+- `python-docx`: DOCX file processing
+- `opencv-python`: Image processing
+- `flask`: Web API framework
+- `scikit-learn`: Machine learning tools
+- `pandas`: Data handling
 
-## Limitations and Future Improvements
+## Current Limitations
 
-### Current Limitations
+- Only works with English documents
+- Needs good quality images for OCR
+- Performance depends on how consistent the document format is
 
-- Limited to English documents
-- Requires good image quality for OCR
-- Performance depends on document structure consistency
+## Future Improvements
 
-### Future Enhancements
-
-- Multi-language support
-- Fine-tuned transformer models on legal documents
-- Advanced OCR preprocessing
-- Confidence scoring for predictions
-- Support for additional file formats (PDF, TXT)
+- Support for multiple languages
+- Better trained models for legal documents
+- Improved OCR preprocessing
+- Confidence scores for predictions
+- Support for more file types (PDF, TXT)
 
 ## License
 
-This project is developed for educational purposes as part of an assignment.
+This project is for educational purposes as part of an assignment.
 
 ## Contact
 

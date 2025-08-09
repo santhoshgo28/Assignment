@@ -1,6 +1,6 @@
 """
-RESTful API service for the metadata extraction system.
-Provides endpoints to upload documents and extract metadata.
+Web API service for the information extraction system.
+Provides web endpoints to upload documents and extract information.
 """
 
 import os
@@ -13,35 +13,35 @@ import logging
 from data_preprocessing import DocumentPreprocessor
 from metadata_extractor import MetadataExtractor
 
-# Configure logging
+# Set up logging to show what's happening
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize Flask app
+# Create the web application
 app = Flask(__name__)
 CORS(app)
 
-# Configuration
+# Settings for the web app
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
 ALLOWED_EXTENSIONS = {'docx', 'png'}
 
-# Initialize components
+# Set up the components we need
 preprocessor = DocumentPreprocessor()
 extractor = MetadataExtractor()
 
 def allowed_file(filename):
-    """Check if file extension is allowed."""
+    """Check if the file type is supported."""
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/')
 def home():
-    """Home page with API documentation."""
+    """Show the main page with API information."""
     html_template = """
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Rental Agreement Metadata Extraction API</title>
+        <title>Rental Agreement Information Extraction API</title>
         <style>
             body { font-family: Arial, sans-serif; margin: 40px; }
             .container { max-width: 800px; margin: 0 auto; }
@@ -53,14 +53,14 @@ def home():
     </head>
     <body>
         <div class="container">
-            <h1>Rental Agreement Metadata Extraction API</h1>
-            <p>This API extracts metadata from rental agreement documents using AI/ML techniques.</p>
+            <h1>Rental Agreement Information Extraction API</h1>
+            <p>This API extracts information from rental agreement documents using machine learning.</p>
             
-            <h2>Endpoints</h2>
+            <h2>Available Endpoints</h2>
             
             <div class="endpoint">
                 <h3><span class="method">POST</span> /extract</h3>
-                <p>Extract metadata from a document file (DOCX or PNG)</p>
+                <p>Extract information from a document file (DOCX or PNG)</p>
                 <p><strong>Parameters:</strong></p>
                 <ul>
                     <li><code>file</code> - Document file (multipart/form-data)</li>
@@ -84,7 +84,7 @@ def home():
             
             <div class="endpoint">
                 <h3><span class="method">POST</span> /extract_text</h3>
-                <p>Extract metadata from raw text</p>
+                <p>Extract information from text</p>
                 <p><strong>Parameters:</strong></p>
                 <ul>
                     <li><code>text</code> - Document text (JSON)</li>
@@ -289,6 +289,6 @@ def create_app():
 
 if __name__ == '__main__':
     # Run the development server
-    logger.info("Starting Rental Agreement Metadata Extraction API...")
+    logger.info("Starting Rental Agreement Information Extraction API...")
     logger.info("API documentation available at: http://localhost:5000/")
     app.run(debug=True, host='0.0.0.0', port=5000)

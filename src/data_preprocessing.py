@@ -1,6 +1,6 @@
 """
-Data preprocessing module for rental agreement documents.
-Handles both DOCX and PNG file formats.
+Module for processing rental agreement documents.
+This handles both DOCX and PNG file formats.
 """
 
 import os
@@ -14,64 +14,67 @@ import re
 from typing import Dict, List, Tuple, Optional
 import logging
 
-# Configure logging
+# Set up logging to show what's happening
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class DocumentPreprocessor:
     """
-    Preprocesses rental agreement documents for metadata extraction.
-    Supports both DOCX and PNG formats.
+    Processes rental agreement documents to extract text.
+    Works with both DOCX and PNG file formats.
     """
     
     def __init__(self):
+        # List of file types we can handle
         self.supported_formats = ['.docx', '.png']
         
-        # Configure pytesseract to use the installed Tesseract executable
+        # Tell pytesseract where to find the Tesseract program
         import pytesseract
         pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
         
     def extract_text_from_docx(self, file_path: str) -> str:
-        """Extract text from DOCX file."""
+        """Get text from a DOCX file."""
         try:
+            # Open the Word document
             doc = Document(file_path)
             text = []
             
-            # Extract text from paragraphs
+            # Get text from all paragraphs
             for paragraph in doc.paragraphs:
                 if paragraph.text.strip():
                     text.append(paragraph.text.strip())
             
-            # Extract text from tables
+            # Get text from all tables
             for table in doc.tables:
                 for row in table.rows:
                     for cell in row.cells:
                         if cell.text.strip():
                             text.append(cell.text.strip())
             
+            # Join all text with newlines
             return '\n'.join(text)
         except Exception as e:
             logger.error(f"Error extracting text from DOCX {file_path}: {e}")
             return ""
     
     def preprocess_image(self, image_path: str) -> np.ndarray:
-        """Preprocess image for better OCR results."""
+        """Clean up an image to make OCR work better."""
         try:
-            # Read image
+            # Load the image
             img = cv2.imread(image_path)
             
-            # Convert to grayscale
+            # Convert to black and white
             gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
             
-            # Apply denoising
+            # Remove noise from the image
             denoised = cv2.fastNlMeansDenoising(gray)
             
-            # Apply adaptive thresholding
+            # Make the text clearer by adjusting contrast
             thresh = cv2.adaptiveThreshold(
                 denoised, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2
             )
             
-            # Morphological operations to clean up
+            # Clean up small dots and noise
             kernel = np.ones((1, 1), np.uint8)
             cleaned = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
             
@@ -81,19 +84,19 @@ class DocumentPreprocessor:
             return None
     
     def extract_text_from_png(self, file_path: str) -> str:
-        """Extract text from PNG file using OCR."""
+        """Get text from a PNG image using OCR."""
         try:
-            # Preprocess image
+            # Clean up the image first
             processed_img = self.preprocess_image(file_path)
             
             if processed_img is None:
                 logger.error(f"Failed to preprocess image: {file_path}")
                 return ""
             
-            # Configure Tesseract
+            # Set up OCR settings for better text recognition
             custom_config = r'--oem 3 --psm 6 -c tessedit_char_whitelist=0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,/:()-& '
             
-            # Extract text using OCR
+            # Extract text from the image
             text = pytesseract.image_to_string(processed_img, config=custom_config)
             
             if not text.strip():
