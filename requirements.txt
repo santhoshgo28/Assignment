@@ -1,0 +1,27 @@
+# Rental Agreement Metadata Extraction System
+# Python 3.12 compatible requirements
+
+# Data processing
+pandas
+numpy
+scikit-learn
+python-dateutil
+
+# Machine Learning & AI
+transformers
+torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers
+spacy
+
+# Document processing
+python-docx
+Pillow
+pytesseract
+opencv-python
+
+# Web API
+flask
+flask-cors
+
+# Utilities
+regex
